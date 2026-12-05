@@ -21,7 +21,9 @@ NAVY2 = (16, 27, 48)
 PANEL = (19, 32, 56)
 PANEL_LINE = (52, 74, 110)
 WHITE = (245, 247, 250)
-GREY = (168, 182, 205)
+GREY = (186, 200, 222)
+SUBTXT = (224, 233, 246)
+FACTTXT = (210, 222, 242)
 RED = (228, 48, 52)
 RED_DARK = (150, 24, 32)
 ORANGE = (247, 147, 26)
@@ -203,9 +205,9 @@ def draw_lead_chart(draw, x0, y0, x1, y1):
     _circle(draw, cx, cy, r - 7, outline=(255, 214, 150), width=3)
     _text(draw, (cx, cy - 26), "B", "black", 52, WHITE, anchor="ma")
     # labels
-    _text(draw, (x1 - 18, y1 - 78), "$48,688", "black", 44, WHITE,
+    _text(draw, (x1 - 18, y1 - 78), "$48,239", "black", 44, WHITE,
           anchor="ra")
-    _text(draw, (x1 - 18, y1 - 30), "BITCOIN FRIDAY CLOSE", "semi", 16,
+    _text(draw, (x1 - 18, y1 - 30), "BITCOIN FRI EVENING", "semi", 17,
           GREY, anchor="ra")
     _text(draw, (x0 + 22, y0 + 12), "BTC / USD", "bold", 16, GREY)
 
@@ -237,9 +239,9 @@ PANELS = [
     },
     {
         "tag": "CLIMATE", "color": RED, "icon": icon_sun,
-        "head": "AUSTRALIA BAKES",
-        "sub": "Sydney hits 41.7°C as December heat records fall",
-        "fact": "Record power demand met by record renewables",
+        "head": "HEATWAVE EASES",
+        "sub": "Sydney cools to 28°C Saturday after Friday's 41.7°C peak",
+        "fact": "West still 35°C · Thu records: 41.38 GW demand, 30.28 GW renewables",
     },
 ]
 
@@ -248,7 +250,7 @@ def draw_panel(draw, x, y, w, h, panel):
     _rect(draw, (x, y, x + w, y + h), fill=PANEL, outline=PANEL_LINE,
           width=2, radius=10)
     _rect(draw, (x, y, x + w, y + 8), fill=panel["color"], radius=4)
-    _text(draw, (x + 16, y + 14), panel["tag"], "black", 17,
+    _text(draw, (x + 16, y + 14), panel["tag"], "black", 18,
           panel["color"])
     panel["icon"](draw, x + w - 40, y + 30, panel["color"])
     head_lines = _wrap(draw, panel["head"], "black", 31, w - 32)
@@ -256,16 +258,16 @@ def draw_panel(draw, x, y, w, h, panel):
     for ln in head_lines[:2]:
         _text(draw, (x + 16, hy), ln, "black", 31, WHITE)
         hy += 35
-    sub_lines = _wrap(draw, panel["sub"], "semi", 20, w - 32)
+    sub_lines = _wrap(draw, panel["sub"], "semi", 21, w - 32)
     sy = hy + 6
     for ln in sub_lines[:2]:
-        _text(draw, (x + 16, sy), ln, "semi", 20, (210, 220, 236))
-        sy += 24
-    fact_lines = _wrap(draw, panel["fact"], "reg", 17, w - 32)
+        _text(draw, (x + 16, sy), ln, "semi", 21, SUBTXT)
+        sy += 25
+    fact_lines = _wrap(draw, panel["fact"], "semi", 20, w - 32)
     fy = sy + 6
     for ln in fact_lines[:2]:
-        _text(draw, (x + 16, fy), ln, "reg", 17, GREY)
-        fy += 20
+        _text(draw, (x + 16, fy), ln, "semi", 20, FACTTXT)
+        fy += 24
 
 
 def render():
@@ -291,29 +293,35 @@ def render():
     _rect(draw, (36, 148, 216, 182), fill=RED, radius=6)
     _text(draw, (126, 154), "GLOBAL MARKETS", "black", 19, WHITE,
           anchor="ma")
-    _text(draw, (34, 190), "AI FEAR", "black", 76, WHITE)
-    _text(draw, (34, 272), "CRASHES", "black", 76, WHITE)
-    _text(draw, (34, 354), "MARKETS", "black", 76, WHITE)
-    _text(draw, (36, 446),
+    _text(draw, (34, 184), "MARKETS", "black", 72, WHITE)
+    _text(draw, (34, 260), "SLIDE ON", "black", 72, WHITE)
+    _text(draw, (34, 336), "AI FEAR", "black", 72, WHITE)
+    _text(draw, (36, 418),
           "Bitcoin below $50,000, first time since 2024", "semi",
-          21, (215, 224, 238))
-    draw_lead_chart(draw, 576, 148, 988, 412)
-    chips = [("NVIDIA -9%", RED), ("NASDAQ -2%", RED),
+          23, SUBTXT)
+    draw_lead_chart(draw, 576, 148, 988, 402)
+    chips = [("NVIDIA -7.8%", RED), ("NASDAQ -2.4%", RED),
              ("US JOBS -6,000", GOLD)]
+    chip_font = _font("black", 15)
+    widths = [draw.textlength(lbl, font=chip_font) / S + 22
+              for lbl, _ in chips]
+    gapc = (412 - sum(widths)) / 2
     cx = 576
-    for label, color in chips:
-        wch = 128 if "JOBS" not in label else 152
-        _rect(draw, (cx, 426, cx + wch, 468), fill=(8, 13, 24),
+    for (label, color), wch in zip(chips, widths):
+        _rect(draw, (cx, 408, cx + wch, 452), fill=(8, 13, 24),
               outline=color, width=2, radius=8)
-        _text(draw, (cx + wch / 2, 435), label, "black", 19, color,
+        _text(draw, (cx + wch / 2, 422), label, "black", 15, color,
               anchor="ma")
-        cx += wch + 12
-    _text(draw, (36, 480),
-          "NSA warns AI may crack today's encryption; investors flee AI "
-          "stocks and crypto. Fed decides Dec 9.", "reg", 18, GREY)
+        cx += wch + gapc
+    _text(draw, (36, 460),
+          "Crypto fell after NSA encryption warning · AI stocks fell "
+          "on OpenAI revenue miss", "semi", 20, SUBTXT)
+    _text(draw, (36, 483),
+          "Nvidia slid on delayed 10-Q filing · Weak US jobs · Fed "
+          "decides Dec 9", "semi", 20, SUBTXT)
 
     # panels: 3 + 2 grid
-    grid_y, ph, gap = 508, 206, 14
+    grid_y, ph, gap = 514, 200, 14
     pw3 = (988 - 36 - 2 * gap) / 3
     for i in range(3):
         draw_panel(draw, 36 + i * (pw3 + gap), grid_y, pw3, ph, PANELS[i])
@@ -328,10 +336,11 @@ def render():
     _text(draw, (52, ty + 10),
           "CHESS: SINDAROV LEADS GUKESH 5.5-3.5, TWO POINTS FROM THE "
           "WORLD TITLE", "black", 21, WHITE)
-    _text(draw, (36, ty + 58),
-          "Sources: Reuters · WSJ · CNN · The Guardian · Chess.com · "
-          "Investopedia", "reg", 16, GREY)
-    _text(draw, (988, ty + 58), "5 DEC 2026", "bold", 16, GREY, anchor="ra")
+    _text(draw, (36, ty + 56),
+          "Sources: Reuters · WSJ · CNN · XTB · RenewEconomy · "
+          "Weather.com · Chess.com", "semi", 18, SUBTXT)
+    _text(draw, (988, ty + 56), "5 DEC 2026", "bold", 18, SUBTXT,
+          anchor="ra")
 
     img = img.resize((1024, 1024), Image.LANCZOS)
     os.makedirs(OUT_DIR, exist_ok=True)
